@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Adapters | KPMG</title>
+    <style>
+        /* KPMG Brand Colors:
+           Dark Blue: #00338D
+           Light Blue: #0091DA
+           Grey: #F4F4F4
+        */
+        body {
+            font-family: 'Univers', Arial, sans-serif;
+            background-color: #F4F4F4;
+            color: #333;
+            margin: 0; 
+            padding: 0;
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        /* Corporate Header Banner */
+        .header-banner {
+            width: 100%;
+            background-color: #FFFFFF;
+            padding: 15px 40px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between; /* Pushes items to left and right edges */
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+            border-bottom: 4px solid #00338D;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        .header-left img {
+            height: 35px;
+            margin-right: 20px;
+        }
+        .header-left .divider {
+            height: 35px;
+            width: 1px;
+            background-color: #D3D3D3;
+            margin-right: 20px;
+        }
+        .header-left h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 400;
+            color: #333;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Top Right Username Styling */
+        .header-right {
+            font-size: 14px;
+            font-weight: bold;
+            color: #00338D;
+            background-color: #F4F4F4;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #E0E0E0;
+        }
+
+        /* Main App Container */
+        .container {
+            background: white; 
+            padding: 40px; 
+            border-radius: 0px; 
+            border-top: 4px solid #0091DA; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+            width: 100%; 
+            max-width: 550px;
+            box-sizing: border-box;
+        }
+        h2 { 
+            margin-top: 0; 
+            color: #00338D; 
+            text-align: left; 
+            margin-bottom: 5px;
+            font-size: 22px;
+        }
+        p.subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+            margin-top: 0;
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: bold; 
+            font-size: 14px; 
+            color: #333;
+        }
+        input[type="text"], input[type="file"] {
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #CCC;
+            border-radius: 0px; 
+            box-sizing: border-box; 
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            border-color: #0091DA;
+            outline: none;
+        }
+        
+        /* Advanced Options Styling */
+        .advanced-toggle {
+            background: none; border: none; color: #005EB8; font-size: 13px;
+            cursor: pointer; padding: 0; margin-bottom: 20px; display: inline-flex; 
+            align-items: center; font-weight: bold;
+        }
+        .advanced-toggle:hover { color: #00338D; text-decoration: underline; }
+        #advancedSection {
+            display: none; background-color: #F9F9F9; padding: 20px; 
+            border: 1px solid #E0E0E0; margin-bottom: 25px;
+        }
+
+        /* KPMG Button */
+        button.primary-btn {
+            width: 100%; 
+            padding: 14px; 
+            background-color: #00338D; 
+            color: white;
+            border: none; 
+            border-radius: 0px; 
+            font-size: 16px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        button.primary-btn:hover { background-color: #002260; }
+        button.primary-btn:disabled { background-color: #A0B2C8; cursor: not-allowed; }
+        
+        /* Status Messages */
+        #status { 
+            margin-top: 25px; 
+            padding: 15px; 
+            border-radius: 0px; 
+            display: none; 
+            font-size: 14px; 
+            word-break: break-all; 
+            border-left: 4px solid transparent;
+        }
+        .success { background-color: #E6F4EA; color: #1E4620; border-left-color: #34A853 !important; }
+        .error { background-color: #FCE8E6; color: #A50E0E; border-left-color: #EA4335 !important; }
+        .loading { background-color: #E8F0FE; color: #174EA6; border-left-color: #0091DA !important; }
+    </style>
+</head>
+<body>
+
+<!-- KPMG Corporate Header -->
+<div class="header-banner">
+    <div class="header-left">
+        <!-- Replace this URL with your local static file if your VPN blocks it -->
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/KPMG_logo.svg" alt="KPMG Logo">
+        <span class="divider"></span>
+        <h1>Ultimate Adapters</h1>
+    </div>
+    
+    <!-- Top Right Username -->
+    <div class="header-right">
+        👤 {{ username }}
+    </div>
+</div>
+
+<div class="container">
+    <h2>Databricks Volume Uploader</h2>
+    <p class="subtitle">Securely upload Alteryx workflows to Unity Catalog.</p>
+
+    <form id="uploadForm">
+        
+        <!-- Toggle Button -->
+        <button type="button" class="advanced-toggle" id="toggleBtn" onclick="toggleAdvanced()">
+            + Show Configuration Details
+        </button>
+
+        <!-- Hidden Advanced Options Section -->
+        <div id="advancedSection">
+            <div class="form-group">
+                <label>Server Hostname</label>
+                <input type="text" name="hostname" value="adb-1567235398671990.10.azuredatabricks.net" required>
+            </div>
+            <div class="form-group">
+                <label>Catalog</label>
+                <input type="text" name="catalog" value="auddevdatabrickscatalogpoc01" required>
+            </div>
+            <div class="form-group">
+                <label>Schema</label>
+                <input type="text" name="schema" value="saket_poc" required>
+            </div>
+            <div class="form-group">
+                <label>Volume Name</label>
+                <input type="text" name="volume" value="adapters" required>
+            </div>
+        </div>
+
+        <!-- Main Upload Section (Always Visible) -->
+        <div class="form-group">
+            <label style="font-size: 15px;">Select .yxmd Workflow File</label>
+            <input type="file" name="file" accept=".yxmd,.xml" required style="padding: 15px; border: 2px dashed #0091DA; background: #F9F9F9; cursor: pointer;">
+        </div>
+        <button type="submit" id="submitBtn" class="primary-btn">Upload Workflow</button>
+    </form>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    // --- UI Toggle Logic ---
+    function toggleAdvanced() {
+        const advSection = document.getElementById('advancedSection');
+        const toggleBtn = document.getElementById('toggleBtn');
+        if (advSection.style.display === 'none' || advSection.style.display === '') {
+            advSection.style.display = 'block';
+            toggleBtn.innerHTML = '– Hide Configuration Details';
+        } else {
+            advSection.style.display = 'none';
+            toggleBtn.innerHTML = '+ Show Configuration Details';
+        }
+    }
+
+    // --- Form Submission Logic ---
+    const form = document.getElementById('uploadForm');
+    const statusDiv = document.getElementById('status');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusDiv.style.display = 'block';
+        statusDiv.className = 'loading';
+        statusDiv.innerHTML = "⏳ Uploading file to Databricks Volume...";
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch('/upload', { method: 'POST', body: formData });
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                statusDiv.className = 'success';
+                statusDiv.innerHTML = `<strong>✅ Success!</strong><br><br>${result.message}<br><br>Target Path:<br><code>${result.path}</code>`;
+            } else {
+                statusDiv.className = 'error';
+                statusDiv.innerHTML = `<strong>❌ Upload Failed:</strong> ${result.message}`;
+            }
+        } catch (error) {
+            statusDiv.className = 'error';
+            statusDiv.innerHTML = `<strong>❌ Connection Error:</strong> Could not reach backend server.`;
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>
