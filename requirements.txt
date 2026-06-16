@@ -1,0 +1,4 @@
+Flask
+python-dotenv
+databricks-sdk
+gunicorn 
