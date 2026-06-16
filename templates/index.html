@@ -4,259 +4,526 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ultimate Adapters | KPMG</title>
-    <style>
-        /* KPMG Brand Colors */
-        body { font-family: 'Univers', Arial, sans-serif; background-color: #F4F4F4; color: #333; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-        .header-banner { width: 100%; background-color: #FFFFFF; padding: 15px 40px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 40px; border-bottom: 4px solid #00338D; }
-        .header-left { display: flex; align-items: center; }
-        .header-left img { height: 35px; margin-right: 20px; }
-        .header-left .divider { height: 35px; width: 1px; background-color: #D3D3D3; margin-right: 20px; }
-        .header-left h1 { margin: 0; font-size: 22px; font-weight: 400; color: #333; letter-spacing: 0.5px; }
-        .header-right { font-size: 14px; font-weight: bold; color: #00338D; background-color: #F4F4F4; padding: 8px 15px; border-radius: 20px; border: 1px solid #E0E0E0; }
-        .container { background: white; padding: 40px; border-radius: 0px; border-top: 4px solid #0091DA; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 550px; box-sizing: border-box; }
-        h2 { margin-top: 0; color: #00338D; text-align: left; margin-bottom: 5px; font-size: 22px; }
-        p.subtitle { color: #666; font-size: 14px; margin-bottom: 25px; margin-top: 0; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 14px; color: #333; }
-        input[type="text"], input[type="file"], select { width: 100%; padding: 12px; border: 1px solid #CCC; background-color: white; border-radius: 0px; box-sizing: border-box; font-size: 14px; transition: border-color 0.2s; }
-        input[type="text"]:focus, select:focus { border-color: #0091DA; outline: none; }
-        .advanced-toggle { background: none; border: none; color: #005EB8; font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 20px; display: inline-flex; align-items: center; font-weight: bold; }
-        .advanced-toggle:hover { color: #00338D; text-decoration: underline; }
-        #advancedSection { display: none; background-color: #F9F9F9; padding: 20px; border: 1px solid #E0E0E0; margin-bottom: 25px; }
-        button.primary-btn { width: 100%; padding: 14px; background-color: #00338D; color: white; border: none; border-radius: 0px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
-        button.primary-btn:hover { background-color: #002260; }
-        button.primary-btn:disabled { background-color: #A0B2C8; cursor: not-allowed; }
-        #status { margin-top: 25px; padding: 15px; border-radius: 0px; display: none; font-size: 14px; word-break: break-all; border-left: 4px solid transparent; }
-        .success { background-color: #E6F4EA; color: #1E4620; border-left-color: #34A853 !important; }
-        .error { background-color: #FCE8E6; color: #A50E0E; border-left-color: #EA4335 !important; }
-        .loading { background-color: #E8F0FE; color: #174EA6; border-left-color: #0091DA !important; }
-    </style>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
 <div class="header-banner">
     <div class="header-left">
-        <img src="{{ url_for('static', filename='kpmg_logo.png') }}" alt="KPMG Logo">
+        <img class="logo-light" src="{{ url_for('static', filename='kpmg_logo.png') }}" alt="KPMG Logo">
+        <img class="logo-dark"  src="{{ url_for('static', filename='kpmg_1.png') }}" alt="KPMG Logo">
         <span class="divider"></span>
-        <h1><b><i>Ultimate Adapters</i></b></h1>
+        <h1>Ultimate <span class="accent">Adapters</span></h1>
     </div>
     <div class="header-right">
-        👤 {{ username }}
+        <div class="user-badge"><span class="dot"></span> {{ username }}</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle dark mode">
+            <span class="moon">🌙</span><span class="sun">☀️</span>
+        </button>
+        <button class="config-btn" onclick="toggleConfig()" aria-label="Configuration">⚙</button>
+        
+        <!-- UPDATED: Configuration Modal with Password Lock -->
+        <div class="config-modal" id="configModal">
+            <h4>Configuration</h4>
+            <label>Server Hostname</label>
+            <input type="text" id="conf-host" value="adb-1567235398671990.10.azuredatabricks.net" readonly class="locked-input">
+            <label>Catalog</label>
+            <input type="text" id="conf-cat" value="auddevdatabrickscatalogpoc01" readonly class="locked-input">
+            <label>Schema</label>
+            <input type="text" id="conf-sch" value="saket_poc" readonly class="locked-input">
+            <label>Volume Name</label>
+            <input type="text" id="conf-vol" value="adapters" readonly class="locked-input">
+            
+            <button id="unlockBtn" class="btn btn-secondary" onclick="showPasswordModal()" style="margin-top: 15px; width: 100%; padding: 8px; font-size: 12px; font-weight: 700;">
+                🔒 Unlock to Edit
+            </button>
+            
+            <button class="config-close" onclick="toggleConfig()">Save & Close</button>
+        </div>
     </div>
 </div>
 
-<div class="container">
-    <h2>Databricks Volume Uploader</h2>
-    <p class="subtitle">Securely upload Alteryx workflows to Unity Catalog.</p>
-
-    <form id="uploadForm">
-        
-        <button type="button" class="advanced-toggle" id="toggleBtn" onclick="toggleAdvanced()">
-            + Show Configuration Details
-        </button>
-
-        <div id="advancedSection">
-            <div class="form-group">
-                <label>Server Hostname</label>
-                <input type="text" name="hostname" value="adb-1567235398671990.10.azuredatabricks.net" required>
-            </div>
-            <div class="form-group">
-                <label>Catalog</label>
-                <input type="text" name="catalog" value="auddevdatabrickscatalogpoc01" required>
-            </div>
-            <div class="form-group">
-                <label>Schema</label>
-                <input type="text" name="schema" value="saket_poc" required>
-            </div>
-            <div class="form-group">
-                <label>Volume Name</label>
-                <input type="text" name="volume" value="adapters" required>
-            </div>
+<!-- Password Modal Overlay -->
+<div class="modal-overlay" id="passwordModalOverlay">
+    <div class="pwd-modal">
+        <h3>Admin Access Required</h3>
+        <p>Enter the password to modify configuration settings.</p>
+        <input type="password" id="passwordInput" placeholder="•••••••••">
+        <div class="btn-group">
+            <button class="btn btn-secondary" onclick="hidePasswordModal()">Cancel</button>
+            <button class="btn" onclick="checkPassword()">Unlock</button>
         </div>
-
-        <!-- 1. PATTERN DROPDOWN -->
-        <div class="form-group">
-            <label>Pattern</label>
-            <select name="pattern" id="patternSelect" required>
-                <option value="" disabled selected>Select Pattern...</option>
-                <option value="New">New</option>
-                <option value="Existing">Existing</option>
-            </select>
-        </div>
-
-        <!-- 2. PROCESS DROPDOWN (Dynamically populated) -->
-        <div class="form-group" id="processGroup" style="display: none;">
-            <label>Process</label>
-            <select name="process" id="processSelect">
-                <option value="" disabled selected>Select Process...</option>
-            </select>
-            <div id="processLoader" style="display: none; font-size: 12px; color: #0091DA; margin-top: 5px;">
-                <i>Fetching processes from Databricks...</i>
-            </div>
-        </div>
-
-        <!-- 3. ROUTINE DROPDOWN (Dynamically populated) -->
-        <div class="form-group" id="routineGroup" style="display: none;">
-            <label>Routine</label>
-            <select name="routine" id="routineSelect">
-                <option value="" disabled selected>Select Routine...</option>
-            </select>
-            <div id="routineLoader" style="display: none; font-size: 12px; color: #0091DA; margin-top: 5px;">
-                <i>Fetching routines from Databricks...</i>
-            </div>
-        </div>
-
-        <!-- 4. FILE UPLOAD -->
-        <div class="form-group" id="uploadGroup" style="display: none;">
-            <label style="font-size: 15px;">Select .yxmd Workflow File</label>
-            <input type="file" name="file" accept=".yxmd,.xml" style="padding: 15px; border: 2px dashed #0091DA; background: #F9F9F9; cursor: pointer;">
-        </div>
-
-        <button type="submit" id="submitBtn" class="primary-btn" style="display: none;">Upload Workflow</button>
-    </form>
-
-    <div id="status"></div>
+    </div>
 </div>
 
+<div class="app-shell">
+    <aside class="timeline" aria-label="Workflow timeline">
+        <h4>Workflow Timeline</h4>
+        <ul class="tl-list" id="tl-list">
+            <li class="tl-item" data-step="1"><span class="lbl">Get Started</span></li>
+            <li class="tl-item" data-step="2"><span class="lbl">Workflow Setup</span></li>
+            <li class="tl-item" data-step="3"><span class="lbl">Routine &amp; Destination</span></li>
+            <li class="tl-item" data-step="4"><span class="lbl">Upload Inputs</span></li>
+            <li class="tl-item" data-step="5"><span class="lbl">Parameters</span></li>
+            <li class="tl-item" data-step="6"><span class="lbl">Complete</span></li>
+        </ul>
+    </aside>
+
+    <div class="container">
+        <!-- Screen 1: Choose Pattern -->
+        <div id="screen-1" class="screen active">
+            <div class="stepper"><span class="step-num">1</span> Get Started</div>
+            <div class="screen-header"><h2>Select Workflow Pattern</h2></div>
+            <p class="screen-sub">Choose whether to run an existing routine from your Databricks catalog or register a new Alteryx workflow.</p>
+            <div class="card-grid">
+                <div class="card" onclick="selectPattern('Existing')">
+                    <div class="card-icon">▶</div>
+                    <h3>Existing Workflow</h3>
+                    <p>Run a routine already saved in Databricks memory.</p>
+                </div>
+                <div class="card" onclick="selectPattern('New')">
+                    <div class="card-icon">＋</div>
+                    <h3>New Workflow</h3>
+                    <p>Register a new Alteryx workflow into Databricks.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2 (Existing): Choose Process -->
+        <div id="screen-2-ext" class="screen">
+            <div class="stepper"><span class="step-num">2</span> Existing Workflow</div>
+            <div class="screen-header">
+                <button class="back-btn" onclick="goBack()"><span aria-hidden="true">←</span><span class="sr-only">Back</span></button>
+                <h2>Select Process</h2>
+            </div>
+            <div id="ext-process-loader" class="loader">Fetching processes from Databricks…</div>
+            <div class="card-grid" id="ext-process-grid"></div>
+        </div>
+
+        <!-- Screen 3 (Existing): Choose Routine & Output -->
+        <div id="screen-3-ext" class="screen">
+            <div class="stepper"><span class="step-num">3</span> Routine & Outputs</div>
+            <div class="screen-header">
+                <button class="back-btn" onclick="goBack()"><span aria-hidden="true">←</span><span class="sr-only">Back</span></button>
+                <h2 id="ext-routine-title">Select Routine</h2>
+            </div>
+            <div id="ext-routine-loader" class="loader">Fetching routines from Databricks…</div>
+            <div class="form-group" id="ext-routine-search-group" style="display:none; margin-bottom: 12px;">
+                <input type="text" id="ext-routine-search" placeholder="🔍 Search routines..." oninput="filterRoutines()">
+            </div>
+            <div class="list-view" id="ext-routine-list"></div>
+            <p id="ext-routine-empty" style="display:none; color: var(--muted); font-size: 14px; padding: 12px 4px;">No routines match your search.</p>
+            <div class="checkbox-group">
+                <label class="checkbox-label"><input type="checkbox" id="ext-out-py"> Python File Output</label>
+                <label class="checkbox-label"><input type="checkbox" id="ext-out-res"> Result File Output</label>
+            </div>
+            <button class="btn" onclick="handleExistingRoutineNext()">Next Step →</button>
+        </div>
+
+        <!-- Screen 2 (New): Upload Workflow -->
+        <div id="screen-2-new" class="screen">
+            <div class="stepper"><span class="step-num">2</span> New Workflow</div>
+            <div class="screen-header">
+                <button class="back-btn" onclick="goBack()"><span aria-hidden="true">←</span><span class="sr-only">Back</span></button>
+                <h2>Register New Workflow</h2>
+            </div>
+            <div class="form-group">
+                <label>Upload Workflow File</label>
+                <input type="file" id="new-workflow-file" accept=".yxmd,.xml,.yxwz">
+            </div>
+            <div class="checkbox-group">
+                <label class="checkbox-label"><input type="checkbox" id="new-opt-save" onchange="toggleRenameInput()"> Save Workflow</label>
+                <label class="checkbox-label"><input type="checkbox" id="new-opt-py"> Python File</label>
+                <label class="checkbox-label"><input type="checkbox" id="new-opt-out"> Output File</label>
+            </div>
+            <div class="form-group" id="rename-group" style="display: none; margin-top: 22px;">
+                <label>Rename Routine (Optional)</label>
+                <input type="text" id="new-routine-name" placeholder="Leave blank to use original filename">
+            </div>
+            <button class="btn" onclick="handleNewWorkflowNext(event)">Next Step →</button>
+        </div>
+
+        <!-- Screen 3 (New): Target Process -->
+        <div id="screen-3-new" class="screen">
+            <div class="stepper"><span class="step-num">3</span> Destination</div>
+            <div class="screen-header">
+                <button class="back-btn" onclick="goBack()"><span aria-hidden="true">←</span><span class="sr-only">Back</span></button>
+                <h2>Save Workflow To…</h2>
+            </div>
+            <p class="screen-sub">Select the target process folder where your routine will live.</p>
+            <div id="new-process-loader" class="loader">Fetching processes…</div>
+            <div class="card-grid" id="new-process-grid"></div>
+        </div>
+
+        <!-- Screen 4: Upload Input -->
+        <div id="screen-4" class="screen">
+            <div class="stepper"><span class="step-num">4</span> Inputs</div>
+            <div class="screen-header">
+                <button class="back-btn" onclick="goBack()"><span aria-hidden="true">←</span><span class="sr-only">Back</span></button>
+                <h2>Upload Input Files</h2>
+            </div>
+            <p class="screen-sub">These files will be routed to your <code style="background:var(--surface-soft); padding:2px 6px; border-radius:4px; font-size:12.5px;">/io/{{ username }}/input/</code> folder.</p>
+            <div class="form-group">
+                <label>Allowed files: .xlsx, .csv, .txt</label>
+                <input type="file" id="input-files" accept=".xlsx,.csv,.txt" multiple>
+            </div>
+            <button class="btn" onclick="handleInputFilesUpload(event)">Upload & Continue →</button>
+        </div>
+
+        <!-- Screen 5: Params -->
+        <div id="screen-5" class="screen">
+            <div class="stepper"><span class="step-num">5</span> Parameters</div>
+            <div class="screen-header">
+                <button class="back-btn" onclick="goBack()"><span aria-hidden="true">←</span><span class="sr-only">Back</span></button>
+                <h2>Workflow Parameters</h2>
+            </div>
+            <div class="callout">
+                <strong>Databricks Agent Placeholder</strong>
+                <p>Once deployed, the agent will parse the workflow JSON and dynamically inject required parameters (e.g., FiscalYear, Period) here.</p>
+            </div>
+            <button class="btn" onclick="executeWorkflow(event)">Run Workflow ▸</button>
+        </div>
+
+        <!-- Screen 6: Output -->
+        <div id="screen-6" class="screen">
+            <div class="stepper"><span class="step-num">✓</span> Complete</div>
+            <div class="screen-header">
+                <button class="back-btn" onclick="goBack()"><span aria-hidden="true">←</span><span class="sr-only">Back</span></button>
+                <h2>Execution Complete</h2>
+            </div>
+            <div class="success-banner">
+                <div class="check">✓</div>
+                <div>
+                    <strong>Workflow processed successfully</strong>
+                    <span>The Databricks engine finished your run. Your artifacts are ready below.</span>
+                </div>
+            </div>
+            <div class="list-view" style="max-height: none;">
+                <div class="list-item download-item">
+                    <div class="file-meta"><span class="file-icon">📄</span><span>Output_Result_2025.csv</span></div>
+                    <a href="#" class="download-link">Download</a>
+                </div>
+                <div class="list-item download-item" id="out-py-link">
+                    <div class="file-meta"><span class="file-icon">🐍</span><span>Generated_Script.py</span></div>
+                    <a href="#" class="download-link">Download</a>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="resetApp()">Start New Session</button>
+        </div>
+    </div>
+</div><!-- /app-shell -->
+
 <script>
-    const patternSelect = document.getElementById('patternSelect');
-    const processGroup = document.getElementById('processGroup');
-    const processSelect = document.getElementById('processSelect');
-    const processLoader = document.getElementById('processLoader');
-    const routineGroup = document.getElementById('routineGroup');
-    const routineSelect = document.getElementById('routineSelect');
-    const routineLoader = document.getElementById('routineLoader');
-    const uploadGroup = document.getElementById('uploadGroup');
-    const submitBtn = document.getElementById('submitBtn');
-
-    // Logic when PATTERN changes
-    patternSelect.addEventListener('change', async () => {
-        if(patternSelect.value === 'New') {
-            processGroup.style.display = 'none';
-            routineGroup.style.display = 'none';
-            uploadGroup.style.display = 'block';
-            submitBtn.style.display = 'block';
-            processSelect.innerHTML = '<option value="" disabled selected>Select Process...</option>';
-            routineSelect.innerHTML = '<option value="" disabled selected>Select Routine...</option>';
-        } else if (patternSelect.value === 'Existing') {
-            processGroup.style.display = 'block';
-            routineGroup.style.display = 'none';
-            uploadGroup.style.display = 'none';
-            submitBtn.style.display = 'none';
-            
-            // Fetch Processes from Databricks
-            processSelect.innerHTML = '<option value="" disabled selected>Select Process...</option>';
-            processLoader.style.display = 'block';
-            
-            try {
-                const res = await fetch(`/api/processes`);
-                const data = await res.json();
-                
-                if(data.processes && data.processes.length > 0) {
-                    data.processes.forEach(p => {
-                        const opt = document.createElement('option');
-                        opt.value = p;
-                        opt.textContent = p; // Automatically displays the folder name (e.g., 'HRC', 'TA')
-                        processSelect.appendChild(opt);
-                    });
-                } else {
-                    const opt = document.createElement('option');
-                    opt.value = ""; opt.disabled = true; opt.textContent = "No process folders found.";
-                    processSelect.appendChild(opt);
-                }
-            } catch (e) {
-                alert("Failed to fetch processes");
-            } finally {
-                processLoader.style.display = 'none';
-            }
-        }
-    });
-
-    // Logic when PROCESS changes
-    processSelect.addEventListener('change', async () => {
-        routineGroup.style.display = 'block';
-        uploadGroup.style.display = 'none';
-        submitBtn.style.display = 'none';
-        routineSelect.innerHTML = '<option value="" disabled selected>Select Routine...</option>';
-        routineLoader.style.display = 'block';
-        
-        const procVal = processSelect.value;
-
+    // --- THEME ---
+    (function initTheme() {
         try {
-            // Fetch Routines dynamically for the selected Process
-            const res = await fetch(`/api/routines?process=${encodeURIComponent(procVal)}`);
-            const data = await res.json();
-            
-            if(data.routines && data.routines.length > 0) {
-                data.routines.forEach(r => {
-                    const opt = document.createElement('option');
-                    opt.value = r;
-                    opt.textContent = r;
-                    routineSelect.appendChild(opt);
-                });
-            } else {
-                const opt = document.createElement('option');
-                opt.value = ""; opt.disabled = true; opt.textContent = "No routines found in this folder.";
-                routineSelect.appendChild(opt);
-            }
-        } catch (e) {
-            alert("Failed to fetch routines");
-        } finally {
-            routineLoader.style.display = 'none';
-        }
-    });
+            const saved = localStorage.getItem('kpmg-theme');
+            if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        } catch (e) {}
+    })();
+    function toggleTheme() {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        try { localStorage.setItem('kpmg-theme', next); } catch (e) {}
+    }
 
-    // Logic when ROUTINE changes
-    routineSelect.addEventListener('change', () => {
-        if(routineSelect.value) {
-            uploadGroup.style.display = 'block';
-            submitBtn.style.display = 'block';
-            document.querySelector('input[type="file"]').required = true;
-        }
-    });
+    // --- TIMELINE ---
+    const SCREEN_TO_STEP = {
+        'screen-1': 1, 'screen-2-ext': 2, 'screen-2-new': 2,
+        'screen-3-ext': 3, 'screen-3-new': 3, 'screen-4': 4,
+        'screen-5': 5, 'screen-6': 6
+    };
+    function updateTimeline(screenId) {
+        const step = SCREEN_TO_STEP[screenId] || 1;
+        document.querySelectorAll('#tl-list .tl-item').forEach(el => {
+            const s = parseInt(el.dataset.step, 10);
+            el.classList.toggle('active', s === step);
+            el.classList.toggle('done', s < step);
+        });
+    }
 
-    function toggleAdvanced() {
-        const advSection = document.getElementById('advancedSection');
-        const toggleBtn = document.getElementById('toggleBtn');
-        if (advSection.style.display === 'none' || advSection.style.display === '') {
-            advSection.style.display = 'block';
-            toggleBtn.innerHTML = '– Hide Configuration Details';
+    // --- STATE MANAGEMENT & NAVIGATION ---
+    let historyStack = ['screen-1'];
+    let appState = { pattern: null, process: null, routine: null, outputs: { py: false, res: false, save: false } };
+    
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        updateTimeline(screenId);
+    }
+    function navigateTo(screenId) {
+        historyStack.push(screenId);
+        showScreen(screenId);
+    }
+    function goBack() {
+        if (historyStack.length > 1) {
+            historyStack.pop();
+            showScreen(historyStack[historyStack.length - 1]);
+        }
+    }
+    function resetApp() {
+        historyStack = ['screen-1'];
+        showScreen('screen-1');
+        document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+        document.querySelectorAll('input[type="text"]:not([id^="conf-"]), input[type="file"]').forEach(i => i.value = '');
+        document.getElementById('rename-group').style.display = 'none';
+    }
+    
+    // --- UPDATED: CONFIGURATION & PASSWORD LOGIC ---
+    function toggleConfig() {
+        const modal = document.getElementById('configModal');
+        modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+    }
+    function showPasswordModal() {
+        const overlay = document.getElementById('passwordModalOverlay');
+        overlay.classList.add('visible');
+        document.getElementById('passwordInput').focus();
+    }
+    function hidePasswordModal() {
+        const overlay = document.getElementById('passwordModalOverlay');
+        overlay.classList.remove('visible');
+        document.getElementById('passwordInput').value = '';
+    }
+    function checkPassword() {
+        const pwdInput = document.getElementById('passwordInput');
+        if (pwdInput.value === "admin12345") {
+            const inputs = ['conf-host', 'conf-cat', 'conf-sch', 'conf-vol'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                el.removeAttribute('readonly');
+                el.classList.remove('locked-input');
+            });
+            const unlockBtn = document.getElementById('unlockBtn');
+            unlockBtn.innerHTML = '🔓 Unlocked';
+            unlockBtn.disabled = true;
+            unlockBtn.style.cursor = 'default';
+            hidePasswordModal();
         } else {
-            advSection.style.display = 'none';
-            toggleBtn.innerHTML = '+ Show Configuration Details';
+            alert("Incorrect password.");
+            pwdInput.focus();
+        }
+    }
+    document.getElementById('passwordInput').addEventListener('keyup', (event) => {
+        if (event.key === 'Enter') checkPassword();
+    });
+
+    // --- API CALLERS ---
+    async function fetchProcesses(gridId, loaderId, onClickCallbackName) {
+        document.getElementById(gridId).innerHTML = '';
+        document.getElementById(loaderId).style.display = 'flex';
+        try {
+            const res = await fetch('/api/processes');
+            const data = await res.json();
+            document.getElementById(loaderId).style.display = 'none';
+            data.processes.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<div class="card-icon">📁</div><h3>${p}</h3><p>Process folder</p>`;
+                card.onclick = () => window[onClickCallbackName](p);
+                document.getElementById(gridId).appendChild(card);
+            });
+        } catch (e) { alert("Error fetching processes."); }
+    }
+    async function fetchRoutines(process) {
+        const list = document.getElementById('ext-routine-list');
+        const searchGroup = document.getElementById('ext-routine-search-group');
+        const searchInput = document.getElementById('ext-routine-search');
+        const empty = document.getElementById('ext-routine-empty');
+        list.innerHTML = '';
+        searchGroup.style.display = 'none';
+        empty.style.display = 'none';
+        if (searchInput) searchInput.value = '';
+        document.getElementById('ext-routine-loader').style.display = 'flex';
+        try {
+            const res = await fetch(`/api/routines?process=${encodeURIComponent(process)}`);
+            const data = await res.json();
+            document.getElementById('ext-routine-loader').style.display = 'none';
+            data.routines.forEach(r => {
+                const item = document.createElement('label');
+                item.className = 'list-item';
+                item.dataset.name = (r.display_name || '').toLowerCase();
+                item.innerHTML = `<input type="radio" name="ext-routine-rad" value="${r.full_name}"> ${r.display_name}`;
+                list.appendChild(item);
+            });
+            if (data.routines && data.routines.length > 0) {
+                searchGroup.style.display = 'block';
+            }
+        } catch (e) { alert("Error fetching routines."); }
+    }
+
+    function filterRoutines() {
+        const q = (document.getElementById('ext-routine-search').value || '').toLowerCase().trim();
+        const items = document.querySelectorAll('#ext-routine-list .list-item');
+        let visible = 0;
+        items.forEach(it => {
+            const match = !q || (it.dataset.name || '').includes(q);
+            it.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        document.getElementById('ext-routine-empty').style.display = visible === 0 ? 'block' : 'none';
+    }
+    
+    // --- FLOW LOGIC ---
+    function selectPattern(type) {
+        appState.pattern = type;
+        if (type === 'Existing') {
+            fetchProcesses('ext-process-grid', 'ext-process-loader', 'selectExtProcess');
+            navigateTo('screen-2-ext');
+        } else {
+            navigateTo('screen-2-new');
+        }
+    }
+    function selectExtProcess(proc) {
+        appState.process = proc;
+        document.getElementById('ext-routine-title').innerText = `Routines in ${proc}`;
+        fetchRoutines(proc);
+        navigateTo('screen-3-ext');
+    }
+    function handleExistingRoutineNext() {
+        const selected = document.querySelector('input[name="ext-routine-rad"]:checked');
+        if (!selected) return alert("Please select a routine.");
+        appState.routine = selected.value;
+        appState.outputs.py = document.getElementById('ext-out-py').checked;
+        appState.outputs.res = document.getElementById('ext-out-res').checked;
+        if (!appState.outputs.py && !appState.outputs.res) return alert("Please select at least one output option.");
+        if (appState.outputs.py && !appState.outputs.res) {
+            navigateTo('screen-5'); // Go to Parameters
+        } else {
+            navigateTo('screen-4');
+        }
+    }
+    function toggleRenameInput() {
+        const isSave = document.getElementById('new-opt-save').checked;
+        document.getElementById('rename-group').style.display = isSave ? 'block' : 'none';
+    }
+    
+    async function handleNewWorkflowNext(event) {
+        const btn = event.target;
+        const origText = btn.innerHTML;
+        const fileInput = document.getElementById('new-workflow-file');
+        const file = fileInput.files[0];
+        if (!file) return alert("Please upload a workflow file first.");
+
+        btn.innerHTML = "Uploading Workflow…";
+        btn.disabled = true;
+        
+        const success = await uploadFile(file, '/upload/workflow');
+
+        btn.innerHTML = origText;
+        btn.disabled = false;
+
+        if (!success) {
+            alert('Workflow upload failed. Please check the console for details and try again.');
+            return;
+        }
+
+        appState.outputs.save = document.getElementById('new-opt-save').checked;
+        appState.outputs.py = document.getElementById('new-opt-py').checked;
+        appState.outputs.res = document.getElementById('new-opt-out').checked;
+
+        if (!appState.outputs.save && !appState.outputs.py && !appState.outputs.res) {
+            return alert("Please select at least one option.");
+        }
+        
+        if (appState.outputs.save) {
+            fetchProcesses('new-process-grid', 'new-process-loader', 'selectNewTargetProcess');
+            navigateTo('screen-3-new');
+        } else if (appState.outputs.res) {
+            navigateTo('screen-4');
+        } else if (appState.outputs.py) {
+            // CORRECTED: If only Python is selected, go to Parameters
+            navigateTo('screen-5');
         }
     }
 
-    const form = document.getElementById('uploadForm');
-    const statusDiv = document.getElementById('status');
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        statusDiv.style.display = 'block';
-        statusDiv.className = 'loading';
-        statusDiv.innerHTML = "⏳ Uploading file to Databricks Volume...";
-        submitBtn.disabled = true;
-
-        const formData = new FormData(form);
-
-        try {
-            const response = await fetch('/upload', { method: 'POST', body: formData });
-            const result = await response.json();
-
-            if (result.status === 'success') {
-                statusDiv.className = 'success';
-                statusDiv.innerHTML = `<strong>✅ Success!</strong><br><br>${result.message}<br><br>Target Path:<br><code>${result.path}</code>`;
-            } else {
-                statusDiv.className = 'error';
-                statusDiv.innerHTML = `<strong>❌ Upload Failed:</strong> ${result.message}`;
-            }
-        } catch (error) {
-            statusDiv.className = 'error';
-            statusDiv.innerHTML = `<strong>❌ Connection Error:</strong> Could not reach backend server.`;
-        } finally {
-            submitBtn.disabled = false;
+    function selectNewTargetProcess(proc) {
+        appState.process = proc;
+        if (appState.outputs.res) { navigateTo('screen-4'); }
+        else if (appState.outputs.py) { navigateTo('screen-5'); } // Go to Parameters
+        else {
+            alert(`Workflow Saved Successfully to /memory/${proc}! (This is a mock action)`);
+            resetApp();
         }
-    });
+    }
+    
+    async function handleInputFilesUpload(event) {
+        const btn = event.target;
+        const origText = btn.innerHTML;
+        const fileInput = document.getElementById('input-files');
+        const files = fileInput.files;
+        if (files.length === 0) return alert("Please select at least one input file.");
+
+        btn.innerHTML = `Uploading 0/${files.length}...`;
+        btn.disabled = true;
+
+        for (let i = 0; i < files.length; i++) {
+            btn.innerHTML = `Uploading ${i + 1}/${files.length}: ${files[i].name}`;
+            const success = await uploadFile(files[i], '/upload/input');
+            if (!success) {
+                alert(`Upload failed for file: ${files[i].name}. Please check the console and try again.`);
+                btn.innerHTML = origText;
+                btn.disabled = false;
+                return;
+            }
+        }
+
+        btn.innerHTML = origText;
+        btn.disabled = false;
+        navigateTo('screen-5');
+    }
+    
+    async function uploadFile(file, endpoint) {
+        const formData = new FormData();
+        formData.append('hostname', document.getElementById('conf-host').value);
+        formData.append('catalog', document.getElementById('conf-cat').value);
+        formData.append('schema', document.getElementById('conf-sch').value);
+        formData.append('volume', document.getElementById('conf-vol').value);
+        formData.append('file', file);
+        
+        if(endpoint === '/upload/workflow') {
+            const newName = document.getElementById('new-routine-name').value;
+            if (newName) formData.append('new_routine_name', newName);
+        }
+        
+        try {
+            const response = await fetch(endpoint, { method: 'POST', body: formData });
+            const result = await response.json();
+            if (result.status !== 'success') {
+                console.error('Upload Error:', result.message);
+                alert(`Upload Failed: ${result.message}`);
+                return false;
+            }
+            console.log('Upload Success:', result.message);
+            return true;
+        } catch (error) {
+            console.error('Connection Error:', error);
+            alert('A connection error occurred. Could not reach the server.');
+            return false;
+        }
+    }
+
+    function executeWorkflow(event) {
+        const btn = event.target;
+        const origText = btn.innerText;
+        btn.innerText = "Executing Engine…";
+        btn.disabled = true;
+        setTimeout(() => {
+            btn.innerText = origText;
+            btn.disabled = false;
+            document.getElementById('out-py-link').style.display = appState.outputs.py ? 'flex' : 'none';
+            navigateTo('screen-6');
+        }, 1500);
+    }
+
+    // --- INITIALIZE ---
+    updateTimeline('screen-1');
 </script>
 
 </body>
