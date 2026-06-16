@@ -5,124 +5,130 @@ from flask import Flask, render_template, request, jsonify
 from databricks.sdk import WorkspaceClient
 from dotenv import load_dotenv
 
-# Load secret token from .env
+# --- CONFIGURATION ---
 load_dotenv()
 raw_token = os.getenv("DATABRICKS_ACCESS_TOKEN")
-
-# Clean token of any hidden quotes or spaces
 ACCESS_TOKEN = raw_token.strip("\"' ") if raw_token else None
+ALLOWED_WORKFLOW_EXTENSIONS = {'.yxmd', '.xml', '.yxwz'}
+ALLOWED_INPUT_EXTENSIONS = {'.xlsx', '.csv', '.txt'}
 
 app = Flask(__name__, static_folder='assets')
 
+# --- HELPER FUNCTION ---
+def is_allowed(filename, allowed_extensions):
+    return os.path.splitext(filename)[1].lower() in allowed_extensions
+
+# --- MAIN & API ROUTES ---
 @app.route('/')
 def home():
     username = getpass.getuser()
     return render_template('index.html', username=username)
 
-# --- NEW: API ROUTE FOR PROCESSES ---
 @app.route('/api/processes', methods=['GET'])
 def get_processes():
-    if not ACCESS_TOKEN:
-        return jsonify({"processes": [], "error": "No token found."}), 500
-
-    catalog = "auddevdatabrickscatalogpoc01"
-    schema = "saket_poc"
-    volume = "adapters"
-    # The base path to fetch processes from
-    path = f"/Volumes/{catalog}/{schema}/{volume}/memory/"
+    if not ACCESS_TOKEN: return jsonify({"processes": [], "error": "No token found."}), 500
     
-    hostname = "adb-1567235398671990.10.azuredatabricks.net"
-    db_host = f"https://{hostname}"
+    catalog, schema, volume = "auddevdatabrickscatalogpoc01", "saket_poc", "adapters"
+    path = f"/Volumes/{catalog}/{schema}/{volume}/memory/"
+    db_host = "https://adb-1567235398671990.10.azuredatabricks.net"
 
     try:
         w = WorkspaceClient(host=db_host, token=ACCESS_TOKEN)
         items = w.files.list_directory_contents(path)
-        
-        # Extract folder names
         processes = [item.path.rstrip('/').split('/')[-1] for item in items]
         return jsonify({"processes": processes})
-    
     except Exception as e:
         return jsonify({"processes": [], "error": str(e)})
 
-# --- UPDATED: API ROUTE FOR ROUTINES ---
 @app.route('/api/routines', methods=['GET'])
 def get_routines():
-    if not ACCESS_TOKEN:
-        return jsonify({"routines": [], "error": "No token found."}), 500
-    
+    if not ACCESS_TOKEN: return jsonify({"routines": [], "error": "No token found."}), 500
     process = request.args.get('process')
-    if not process:
-        return jsonify({"routines": [], "error": "No process provided"}), 400
+    if not process: return jsonify({"routines": [], "error": "No process provided"}), 400
 
-    catalog = "auddevdatabrickscatalogpoc01"
-    schema = "saket_poc"
-    volume = "adapters"
-    # Dynamically inject the selected process into the path
+    catalog, schema, volume = "auddevdatabrickscatalogpoc01", "saket_poc", "adapters"
     path = f"/Volumes/{catalog}/{schema}/{volume}/memory/{process}/"
-    
-    hostname = "adb-1567235398671990.10.azuredatabricks.net"
-    db_host = f"https://{hostname}"
+    db_host = "https://adb-1567235398671990.10.azuredatabricks.net"
 
     try:
         w = WorkspaceClient(host=db_host, token=ACCESS_TOKEN)
         items = w.files.list_directory_contents(path)
-        
-        # Extract folder names
-        routines = [item.path.rstrip('/').split('/')[-1] for item in items]
+        routines = [{"display_name": os.path.splitext(item.path.split('/')[-1])[0], "full_name": item.path.split('/')[-1]} for item in items]
         return jsonify({"routines": routines})
-    
     except Exception as e:
         return jsonify({"routines": [], "error": str(e)})
 
-@app.route('/upload', methods=['POST'])
-def upload_to_volume():
-    if not ACCESS_TOKEN:
-        return jsonify({"status": "error", "message": "Databricks Access Token not found in .env file."}), 500
+# --- UPDATED & SPLIT UPLOAD ENDPOINTS ---
+@app.route('/upload/workflow', methods=['POST'])
+def upload_workflow():
+    if not ACCESS_TOKEN: return jsonify({"status": "error", "message": "Access Token not found."}), 500
 
-    hostname = request.form.get('hostname')
-    catalog = request.form.get('catalog')
-    schema = request.form.get('schema')
-    volume = request.form.get('volume')
-    
-    pattern = request.form.get('pattern')
-    process_val = request.form.get('process')
-    routine = request.form.get('routine')
-    
+    # Get file and metadata from form
     uploaded_file = request.files.get('file')
-    username = getpass.getuser()
+    new_routine_name = request.form.get('new_routine_name', '').strip()
 
     if not uploaded_file or uploaded_file.filename == '':
         return jsonify({"status": "error", "message": "No file selected."}), 400
 
-    try:
-        clean_hostname = hostname.replace("https://", "").replace("http://", "").rstrip("/")
-        db_host = f"https://{clean_hostname}"
-        
-        # Always upload to the user's specific input folder
-        clean_username = username.strip().lower() 
-        volume_path = f"/Volumes/{catalog}/{schema}/{volume}/io/{clean_username}/input/{uploaded_file.filename}"
+    # 1. HARD LOCK: Validate file extension
+    original_filename = uploaded_file.filename
+    ext = os.path.splitext(original_filename)[1].lower()
+    if not is_allowed(original_filename, ALLOWED_WORKFLOW_EXTENSIONS):
+        return jsonify({"status": "error", "message": f"Invalid file type. Allowed workflow types are: {', '.join(ALLOWED_WORKFLOW_EXTENSIONS)}"}), 400
 
+    # 2. RENAMING LOGIC: Determine the final filename
+    final_filename = new_routine_name + ext if new_routine_name else original_filename
+    
+    # Get other config from form
+    hostname = request.form.get('hostname')
+    catalog = request.form.get('catalog')
+    schema = request.form.get('schema')
+    volume = request.form.get('volume')
+    username = getpass.getuser()
+
+    try:
+        db_host = f"https://{hostname.replace('https://', '').rstrip('/')}"
+        volume_path = f"/Volumes/{catalog}/{schema}/{volume}/io/{username.strip().lower()}/input/{final_filename}"
+        
         file_bytes = uploaded_file.read()
         file_stream = io.BytesIO(file_bytes)
 
         w = WorkspaceClient(host=db_host, token=ACCESS_TOKEN)
-        w.files.upload(
-            file_path=volume_path,
-            contents=file_stream,
-            overwrite=True
-        )
+        w.files.upload(file_path=volume_path, contents=file_stream, overwrite=True)
 
-        extra_msg = f" (Pattern: {pattern})"
-        if pattern == "Existing":
-            extra_msg = f" (Routine: {process_val} > {routine})"
+        return jsonify({"status": "success", "message": f"Workflow '{final_filename}' uploaded successfully."})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
-        return jsonify({
-            "status": "success", 
-            "message": f"Successfully uploaded '{uploaded_file.filename}'! {extra_msg}",
-            "path": volume_path
-        })
+@app.route('/upload/input', methods=['POST'])
+def upload_input_file():
+    if not ACCESS_TOKEN: return jsonify({"status": "error", "message": "Access Token not found."}), 500
 
+    uploaded_file = request.files.get('file')
+    if not uploaded_file or uploaded_file.filename == '':
+        return jsonify({"status": "error", "message": "No file selected."}), 400
+        
+    # 1. HARD LOCK: Validate file extension for input files
+    if not is_allowed(uploaded_file.filename, ALLOWED_INPUT_EXTENSIONS):
+        return jsonify({"status": "error", "message": f"Invalid file type. Allowed input types are: {', '.join(ALLOWED_INPUT_EXTENSIONS)}"}), 400
+        
+    hostname = request.form.get('hostname')
+    catalog = request.form.get('catalog')
+    schema = request.form.get('schema')
+    volume = request.form.get('volume')
+    username = getpass.getuser()
+
+    try:
+        db_host = f"https://{hostname.replace('https://', '').rstrip('/')}"
+        volume_path = f"/Volumes/{catalog}/{schema}/{volume}/io/{username.strip().lower()}/input/{uploaded_file.filename}"
+        
+        file_bytes = uploaded_file.read()
+        file_stream = io.BytesIO(file_bytes)
+
+        w = WorkspaceClient(host=db_host, token=ACCESS_TOKEN)
+        w.files.upload(file_path=volume_path, contents=file_stream, overwrite=True)
+
+        return jsonify({"status": "success", "message": f"Input file '{uploaded_file.filename}' uploaded."})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
