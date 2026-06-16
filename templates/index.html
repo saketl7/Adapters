@@ -5,155 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ultimate Adapters | KPMG</title>
     <style>
-        /* KPMG Brand Colors:
-           Dark Blue: #00338D
-           Light Blue: #0091DA
-           Grey: #F4F4F4
-        */
-        body {
-            font-family: 'Univers', Arial, sans-serif;
-            background-color: #F4F4F4;
-            color: #333;
-            margin: 0; 
-            padding: 0;
-            display: flex; 
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-        
-        /* Corporate Header Banner */
-        .header-banner {
-            width: 100%;
-            background-color: #FFFFFF;
-            padding: 15px 40px;
-            box-sizing: border-box;
-            display: flex;
-            justify-content: space-between; /* Pushes items to left and right edges */
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            margin-bottom: 40px;
-            border-bottom: 4px solid #00338D;
-        }
-        .header-left {
-            display: flex;
-            align-items: center;
-        }
-        .header-left img {
-            height: 35px;
-            margin-right: 20px;
-        }
-        .header-left .divider {
-            height: 35px;
-            width: 1px;
-            background-color: #D3D3D3;
-            margin-right: 20px;
-        }
-        .header-left h1 {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 400;
-            color: #333;
-            letter-spacing: 0.5px;
-        }
-        
-        /* Top Right Username Styling */
-        .header-right {
-            font-size: 14px;
-            font-weight: bold;
-            color: #00338D;
-            background-color: #F4F4F4;
-            padding: 8px 15px;
-            border-radius: 20px;
-            border: 1px solid #E0E0E0;
-        }
-
-        /* Main App Container */
-        .container {
-            background: white; 
-            padding: 40px; 
-            border-radius: 0px; 
-            border-top: 4px solid #0091DA; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
-            width: 100%; 
-            max-width: 550px;
-            box-sizing: border-box;
-        }
-        h2 { 
-            margin-top: 0; 
-            color: #00338D; 
-            text-align: left; 
-            margin-bottom: 5px;
-            font-size: 22px;
-        }
-        p.subtitle {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 25px;
-            margin-top: 0;
-        }
-        
+        /* KPMG Brand Colors */
+        body { font-family: 'Univers', Arial, sans-serif; background-color: #F4F4F4; color: #333; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .header-banner { width: 100%; background-color: #FFFFFF; padding: 15px 40px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 40px; border-bottom: 4px solid #00338D; }
+        .header-left { display: flex; align-items: center; }
+        .header-left img { height: 35px; margin-right: 20px; }
+        .header-left .divider { height: 35px; width: 1px; background-color: #D3D3D3; margin-right: 20px; }
+        .header-left h1 { margin: 0; font-size: 22px; font-weight: 400; color: #333; letter-spacing: 0.5px; }
+        .header-right { font-size: 14px; font-weight: bold; color: #00338D; background-color: #F4F4F4; padding: 8px 15px; border-radius: 20px; border: 1px solid #E0E0E0; }
+        .container { background: white; padding: 40px; border-radius: 0px; border-top: 4px solid #0091DA; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 550px; box-sizing: border-box; }
+        h2 { margin-top: 0; color: #00338D; text-align: left; margin-bottom: 5px; font-size: 22px; }
+        p.subtitle { color: #666; font-size: 14px; margin-bottom: 25px; margin-top: 0; }
         .form-group { margin-bottom: 20px; }
-        label { 
-            display: block; 
-            margin-bottom: 8px; 
-            font-weight: bold; 
-            font-size: 14px; 
-            color: #333;
-        }
-        input[type="text"], input[type="file"] {
-            width: 100%; 
-            padding: 12px; 
-            border: 1px solid #CCC;
-            border-radius: 0px; 
-            box-sizing: border-box; 
-            font-size: 14px;
-            transition: border-color 0.2s;
-        }
-        input[type="text"]:focus {
-            border-color: #0091DA;
-            outline: none;
-        }
-        
-        /* Advanced Options Styling */
-        .advanced-toggle {
-            background: none; border: none; color: #005EB8; font-size: 13px;
-            cursor: pointer; padding: 0; margin-bottom: 20px; display: inline-flex; 
-            align-items: center; font-weight: bold;
-        }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 14px; color: #333; }
+        input[type="text"], input[type="file"], select { width: 100%; padding: 12px; border: 1px solid #CCC; background-color: white; border-radius: 0px; box-sizing: border-box; font-size: 14px; transition: border-color 0.2s; }
+        input[type="text"]:focus, select:focus { border-color: #0091DA; outline: none; }
+        .advanced-toggle { background: none; border: none; color: #005EB8; font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 20px; display: inline-flex; align-items: center; font-weight: bold; }
         .advanced-toggle:hover { color: #00338D; text-decoration: underline; }
-        #advancedSection {
-            display: none; background-color: #F9F9F9; padding: 20px; 
-            border: 1px solid #E0E0E0; margin-bottom: 25px;
-        }
-
-        /* KPMG Button */
-        button.primary-btn {
-            width: 100%; 
-            padding: 14px; 
-            background-color: #00338D; 
-            color: white;
-            border: none; 
-            border-radius: 0px; 
-            font-size: 16px; 
-            font-weight: bold;
-            cursor: pointer; 
-            transition: background 0.2s;
-            margin-top: 10px;
-        }
+        #advancedSection { display: none; background-color: #F9F9F9; padding: 20px; border: 1px solid #E0E0E0; margin-bottom: 25px; }
+        button.primary-btn { width: 100%; padding: 14px; background-color: #00338D; color: white; border: none; border-radius: 0px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
         button.primary-btn:hover { background-color: #002260; }
         button.primary-btn:disabled { background-color: #A0B2C8; cursor: not-allowed; }
-        
-        /* Status Messages */
-        #status { 
-            margin-top: 25px; 
-            padding: 15px; 
-            border-radius: 0px; 
-            display: none; 
-            font-size: 14px; 
-            word-break: break-all; 
-            border-left: 4px solid transparent;
-        }
+        #status { margin-top: 25px; padding: 15px; border-radius: 0px; display: none; font-size: 14px; word-break: break-all; border-left: 4px solid transparent; }
         .success { background-color: #E6F4EA; color: #1E4620; border-left-color: #34A853 !important; }
         .error { background-color: #FCE8E6; color: #A50E0E; border-left-color: #EA4335 !important; }
         .loading { background-color: #E8F0FE; color: #174EA6; border-left-color: #0091DA !important; }
@@ -161,16 +34,12 @@
 </head>
 <body>
 
-<!-- KPMG Corporate Header -->
 <div class="header-banner">
     <div class="header-left">
-        <!-- Replace this URL with your local static file if your VPN blocks it -->
-        <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/KPMG_logo.svg" alt="KPMG Logo">
+        <img src="{{ url_for('static', filename='kpmg_logo.png') }}" alt="KPMG Logo">
         <span class="divider"></span>
-        <h1>Ultimate Adapters</h1>
+        <h1><b><i>Ultimate Adapters</i></b></h1>
     </div>
-    
-    <!-- Top Right Username -->
     <div class="header-right">
         👤 {{ username }}
     </div>
@@ -182,12 +51,10 @@
 
     <form id="uploadForm">
         
-        <!-- Toggle Button -->
         <button type="button" class="advanced-toggle" id="toggleBtn" onclick="toggleAdvanced()">
             + Show Configuration Details
         </button>
 
-        <!-- Hidden Advanced Options Section -->
         <div id="advancedSection">
             <div class="form-group">
                 <label>Server Hostname</label>
@@ -207,19 +74,147 @@
             </div>
         </div>
 
-        <!-- Main Upload Section (Always Visible) -->
+        <!-- 1. PATTERN DROPDOWN -->
         <div class="form-group">
-            <label style="font-size: 15px;">Select .yxmd Workflow File</label>
-            <input type="file" name="file" accept=".yxmd,.xml" required style="padding: 15px; border: 2px dashed #0091DA; background: #F9F9F9; cursor: pointer;">
+            <label>Pattern</label>
+            <select name="pattern" id="patternSelect" required>
+                <option value="" disabled selected>Select Pattern...</option>
+                <option value="New">New</option>
+                <option value="Existing">Existing</option>
+            </select>
         </div>
-        <button type="submit" id="submitBtn" class="primary-btn">Upload Workflow</button>
+
+        <!-- 2. PROCESS DROPDOWN (Dynamically populated) -->
+        <div class="form-group" id="processGroup" style="display: none;">
+            <label>Process</label>
+            <select name="process" id="processSelect">
+                <option value="" disabled selected>Select Process...</option>
+            </select>
+            <div id="processLoader" style="display: none; font-size: 12px; color: #0091DA; margin-top: 5px;">
+                <i>Fetching processes from Databricks...</i>
+            </div>
+        </div>
+
+        <!-- 3. ROUTINE DROPDOWN (Dynamically populated) -->
+        <div class="form-group" id="routineGroup" style="display: none;">
+            <label>Routine</label>
+            <select name="routine" id="routineSelect">
+                <option value="" disabled selected>Select Routine...</option>
+            </select>
+            <div id="routineLoader" style="display: none; font-size: 12px; color: #0091DA; margin-top: 5px;">
+                <i>Fetching routines from Databricks...</i>
+            </div>
+        </div>
+
+        <!-- 4. FILE UPLOAD -->
+        <div class="form-group" id="uploadGroup" style="display: none;">
+            <label style="font-size: 15px;">Select .yxmd Workflow File</label>
+            <input type="file" name="file" accept=".yxmd,.xml" style="padding: 15px; border: 2px dashed #0091DA; background: #F9F9F9; cursor: pointer;">
+        </div>
+
+        <button type="submit" id="submitBtn" class="primary-btn" style="display: none;">Upload Workflow</button>
     </form>
 
     <div id="status"></div>
 </div>
 
 <script>
-    // --- UI Toggle Logic ---
+    const patternSelect = document.getElementById('patternSelect');
+    const processGroup = document.getElementById('processGroup');
+    const processSelect = document.getElementById('processSelect');
+    const processLoader = document.getElementById('processLoader');
+    const routineGroup = document.getElementById('routineGroup');
+    const routineSelect = document.getElementById('routineSelect');
+    const routineLoader = document.getElementById('routineLoader');
+    const uploadGroup = document.getElementById('uploadGroup');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Logic when PATTERN changes
+    patternSelect.addEventListener('change', async () => {
+        if(patternSelect.value === 'New') {
+            processGroup.style.display = 'none';
+            routineGroup.style.display = 'none';
+            uploadGroup.style.display = 'block';
+            submitBtn.style.display = 'block';
+            processSelect.innerHTML = '<option value="" disabled selected>Select Process...</option>';
+            routineSelect.innerHTML = '<option value="" disabled selected>Select Routine...</option>';
+        } else if (patternSelect.value === 'Existing') {
+            processGroup.style.display = 'block';
+            routineGroup.style.display = 'none';
+            uploadGroup.style.display = 'none';
+            submitBtn.style.display = 'none';
+            
+            // Fetch Processes from Databricks
+            processSelect.innerHTML = '<option value="" disabled selected>Select Process...</option>';
+            processLoader.style.display = 'block';
+            
+            try {
+                const res = await fetch(`/api/processes`);
+                const data = await res.json();
+                
+                if(data.processes && data.processes.length > 0) {
+                    data.processes.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p;
+                        opt.textContent = p; // Automatically displays the folder name (e.g., 'HRC', 'TA')
+                        processSelect.appendChild(opt);
+                    });
+                } else {
+                    const opt = document.createElement('option');
+                    opt.value = ""; opt.disabled = true; opt.textContent = "No process folders found.";
+                    processSelect.appendChild(opt);
+                }
+            } catch (e) {
+                alert("Failed to fetch processes");
+            } finally {
+                processLoader.style.display = 'none';
+            }
+        }
+    });
+
+    // Logic when PROCESS changes
+    processSelect.addEventListener('change', async () => {
+        routineGroup.style.display = 'block';
+        uploadGroup.style.display = 'none';
+        submitBtn.style.display = 'none';
+        routineSelect.innerHTML = '<option value="" disabled selected>Select Routine...</option>';
+        routineLoader.style.display = 'block';
+        
+        const procVal = processSelect.value;
+
+        try {
+            // Fetch Routines dynamically for the selected Process
+            const res = await fetch(`/api/routines?process=${encodeURIComponent(procVal)}`);
+            const data = await res.json();
+            
+            if(data.routines && data.routines.length > 0) {
+                data.routines.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r;
+                    opt.textContent = r;
+                    routineSelect.appendChild(opt);
+                });
+            } else {
+                const opt = document.createElement('option');
+                opt.value = ""; opt.disabled = true; opt.textContent = "No routines found in this folder.";
+                routineSelect.appendChild(opt);
+            }
+        } catch (e) {
+            alert("Failed to fetch routines");
+        } finally {
+            routineLoader.style.display = 'none';
+        }
+    });
+
+    // Logic when ROUTINE changes
+    routineSelect.addEventListener('change', () => {
+        if(routineSelect.value) {
+            uploadGroup.style.display = 'block';
+            submitBtn.style.display = 'block';
+            document.querySelector('input[type="file"]').required = true;
+        }
+    });
+
     function toggleAdvanced() {
         const advSection = document.getElementById('advancedSection');
         const toggleBtn = document.getElementById('toggleBtn');
@@ -232,10 +227,8 @@
         }
     }
 
-    // --- Form Submission Logic ---
     const form = document.getElementById('uploadForm');
     const statusDiv = document.getElementById('status');
-    const submitBtn = document.getElementById('submitBtn');
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
